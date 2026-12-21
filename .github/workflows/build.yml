@@ -21,7 +21,7 @@ jobs:
   # and GitHub's Mac runners are often scarce.)
   compile:
     if: github.event_name != 'push'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,7 @@ jobs:
   #   https://github.com/<owner>/calmgram/releases/latest/download/source.json
   sideload:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 30
     permissions:
       contents: write
@@ -155,7 +155,7 @@ jobs:
   # Runs only when started by hand (Actions tab > Build > Run workflow).
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.testflight
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
