@@ -16,8 +16,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs on every push: proves the app compiles. Needs no secrets.
+  # Runs on pull requests and manual runs: proves the app compiles. Needs no secrets.
+  # (Pushes to main skip it: the sideload job below compiles the app anyway,
+  # and GitHub's Mac runners are often scarce.)
   compile:
+    if: github.event_name != 'push'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -59,7 +62,6 @@ jobs:
   # Friends add this source once in SideStore:
   #   https://github.com/<owner>/calmgram/releases/latest/download/source.json
   sideload:
-    needs: compile
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: macos-latest
     timeout-minutes: 30
@@ -152,7 +154,6 @@ jobs:
 
   # Runs only when started by hand (Actions tab > Build > Run workflow).
   testflight:
-    needs: compile
     if: github.event_name == 'workflow_dispatch' && inputs.testflight
     runs-on: macos-latest
     timeout-minutes: 45
